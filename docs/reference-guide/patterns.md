@@ -44,7 +44,40 @@ This pattern models **automated workflows** where the system observes data and r
 - Treat the **Automated Trigger** like a robot reading a **todo list**.
 - When a condition is met, it issues a **Command**, resulting in new **Events**.
 - There is **no business logic** in the automation — only observation and action.
-- Example: *“Order Placed” Event → “Confirmation Notification” → “Send Confirmation Email” Command → “Confirmation Sent” Event*
+- Example: *”Order Placed” Event → “Confirmation Notification” → “Send Confirmation Email” Command → “Confirmation Sent” Event*
+
+### Read-Model-Driven Automation
+
+**Event(s) → Query → Automated Trigger → Command → Event(s)**
+
+In many real-world scenarios, the automation does not react to individual events directly but instead reads
+a **projection** (read model) built from one or more events. The **todo list** metaphor maps naturally to a
+Query that projects relevant state from events, which the automation then reads and acts upon.
+
+- One or more **Events** feed a **Query** (read model / projection).
+- The **Automated Trigger** reads the Query result and, for each item requiring action, issues a **Command**.
+- The resulting **Events** may update the same projection, removing processed items from the todo list.
+
+#### Example: Overdue Invoice Payment Reminders
+
+Consider a system that automatically sends payment reminders for overdue invoices:
+
+| Element | Type | Role |
+|---|---|---|
+| `Invoice Created`, `Payment Received` | Events | Feed the projection |
+| `Overdue Invoices` | Query | The **todo list**: projected from events, one entry per unpaid invoice past its due date |
+| `Payment Reminder Scheduler` | Automation | Reads the query result; for each overdue invoice, issues a command |
+| `Send Payment Reminder` | Command | Issued per overdue item on the todo list |
+| `Payment Reminder Sent` | Event | Confirms the reminder was sent; updates the projection (removes the item from the todo list) |
+
+The flow:
+
+*”Invoice Created” + “Payment Received” Events → “Overdue Invoices” Query → “Payment Reminder Scheduler” → “Send Payment Reminder” Command → “Payment Reminder Sent” Event*
+
+The `Overdue Invoices` query builds a projection from invoice and payment events — showing only invoices
+that remain unpaid past their due date. The `Payment Reminder Scheduler` automation reads this projection
+and, for each entry, issues a `Send Payment Reminder` command. The resulting `Payment Reminder Sent` event
+feeds back into the projection, marking the invoice as reminded and removing it from the todo list.
 
 ## Translation Pattern
 

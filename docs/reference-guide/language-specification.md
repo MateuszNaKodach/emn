@@ -140,7 +140,7 @@ Allows to group any amount of elements and attach comments to the groups or indi
 2. A command can be connected to an event or an error
 3. An event can be connected to automation, translation or query
 4. An external event can be connected to translation only
-5. A query can be connected to a view or external system
+5. A query can be connected to a view, external system or automation
 6. An automation can be connected to a command
 7. A translation can be connected to a command, an event or an external event
 
